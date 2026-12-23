@@ -1,0 +1,21 @@
+node_modules
+.next
+.open-next
+.env
+.env.local
+.env.production
+.vercel
+.wrangler
+*.log
+coverage
+.DS_Store
+tsconfig.tsbuildinfo
+
+# Phase 29.1: Playwright artifacts
+/playwright-report/
+/test-results/
+/tests/e2e/__screenshots__/*-actual.png
+/tests/e2e/__screenshots__/*-diff.png
+
+# E2E smoke harness output
+.smoke-screenshots/

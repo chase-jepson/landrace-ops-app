@@ -1,0 +1,187 @@
+# events/schema.yaml -- source of truth for Phase 33 event taxonomy (D-13).
+# Running `python scripts/codegen_events.py` regenerates all downstream artifacts.
+# See docs/events.md (generated) for the full reference.
+version: 1
+
+surfaces: [web-next, training, compare]
+
+# Rows subscribed to Realtime admin_activity_feed (Pattern 1 trigger filter).
+# Anything NOT in this list is NOT broadcast.
+activity_feed_allowlist:
+  - signup
+  - login
+  - paid_unlock
+  - run_completed
+  - stripe_checkout_completed
+  - certificate_issued
+  - lesson_completed
+
+events:
+  # --- auth ------------------------------------------------------------
+  signup:
+    surfaces: [web-next, training]
+    description: User completed signup form and verified email.
+    required: { user_id: uuid }
+    optional:  { method: "enum(email,google)" }
+  login:
+    surfaces: [web-next, training, compare]
+    description: User completed login.
+    required: { user_id: uuid }
+  logout:
+    surfaces: [web-next, training, compare]
+    description: User logged out.
+    required: { user_id: uuid }
+  password_reset:
+    surfaces: [web-next]
+    description: Password reset email requested.
+    required: { user_id: uuid }
+  verify_email:
+    surfaces: [web-next]
+    description: Email verification link clicked.
+    required: { user_id: uuid }
+
+  # --- comparison (Phase 32) ------------------------------------------
+  run_started:
+    surfaces: [compare]
+    description: Comparison run kicked off.
+    required: { run_id: uuid }
+    optional:  { competitor_count: int }
+  run_completed:
+    surfaces: [compare]
+    description: Comparison run finished successfully.
+    required: { run_id: uuid }
+    optional:  { competitor_count: int, duration_ms: int }
+  teaser_viewed:
+    surfaces: [compare]
+    description: Teaser (partial report) rendered for user.
+    required: { run_id: uuid }
+  paid_unlock:
+    surfaces: [compare]
+    description: User clicked unlock-full-report after teaser.
+    required: { user_id: uuid, run_id: uuid }
+  stripe_checkout_started:
+    surfaces: [compare]
+    description: Stripe checkout session created.
+    required: { run_id: uuid }
+  stripe_checkout_completed:
+    surfaces: [compare]
+    description: Stripe checkout session.completed webhook processed.
+    required: { run_id: uuid }
+    optional:  { amount_cents: int, currency: text }
+  report_viewed:
+    surfaces: [compare]
+    description: Full report page rendered (post-unlock).
+    required: { run_id: uuid }
+  report_shared:
+    surfaces: [compare]
+    description: User copied share link for a report.
+    required: { run_id: uuid }
+
+  # --- training (Phase 30) --------------------------------------------
+  lesson_started:
+    surfaces: [training]
+    description: User opened a lesson.
+    required: { user_id: uuid, lesson_id: text }
+  lesson_completed:
+    surfaces: [training]
+    description: User completed a lesson.
+    required: { user_id: uuid, lesson_id: text }
+  quiz_attempted:
+    surfaces: [training]
+    description: User submitted a quiz attempt.
+    required: { user_id: uuid, quiz_id: text }
+  quiz_passed:
+    surfaces: [training]
+    description: Quiz attempt passed threshold.
+    required: { user_id: uuid, quiz_id: text }
+  quiz_failed:
+    surfaces: [training]
+    description: Quiz attempt failed threshold.
+    required: { user_id: uuid, quiz_id: text }
+  certificate_issued:
+    surfaces: [training]
+    description: Certificate issued on track completion.
+    required: { user_id: uuid, certificate_id: uuid }
+  lesson_feedback_submitted:
+    surfaces: [training]
+    description: >
+      User submitted thumbs up/down feedback on a lesson section. Captured
+      mid-lesson by the LessonFeedback widget. rating is -1 (down) or 1 (up).
+    required: { user_id: uuid, lesson_id: text, rating: int }
+    optional: { has_comment: bool }
+  course_feedback_submitted:
+    surfaces: [training]
+    description: >
+      User submitted course-level feedback on the final section quiz result
+      screen. rating is 1-5 stars; comment is a free-text "what would you change".
+    required: { user_id: uuid, course_id: text, rating: int }
+    optional: { has_comment: bool }
+
+  # --- silent-failure telemetry (Phase 3.4 + 3.1 follow-ups) ----------
+  # Typed observability events for server-side failures that previously
+  # rode the generic `errors` table via trackErrorServer({message: "..."}).
+  # Promoting to typed events lets admin dashboards filter by event_type
+  # instead of substring-matching error messages.
+  org_auto_join_failed:
+    surfaces: [web-next]
+    description: >
+      Domain-based or invite-based auto-join into an organization failed.
+      Emitted from the OAuth callback after the user is already authenticated
+      so the failure is non-fatal but observable.
+    required: { user_id: uuid }
+    optional:
+      org_id: uuid
+      kind: "enum(domain,invite,invite_accept_update)"
+      error_message: text
+  admin_audit_write_failed:
+    surfaces: [web-next]
+    description: >
+      Insert into admin_audit_log failed (RLS denial or schema drift).
+      The legitimate admin action still succeeds; this event surfaces the
+      forensic-trail gap so an operator can investigate without blocking
+      the live admin path.
+    required: { user_id: uuid }
+    optional:
+      route: text
+      verb: text
+      action: text
+      error_message: text
+  quiz_attempt_record_failed:
+    surfaces: [training]
+    description: >
+      Persisting a section quiz attempt failed. The quiz finale may have
+      already rendered the optimistic celebration UI; this event lets admin
+      reconcile attempts the client thinks it completed.
+    required: { user_id: uuid, lesson_id: text }
+    optional:
+      stage: "enum(attempts_insert,progress_write)"
+      error_message: text
+  lesson_complete_persist_failed:
+    surfaces: [training]
+    description: >
+      Marking a lesson complete failed. The reader may have already shown
+      the next-lesson affordance optimistically; this event lets admin
+      reconcile completions the client thinks it persisted.
+    required: { user_id: uuid, lesson_id: text }
+    optional:
+      error_message: text
+  branded_email_send_failed:
+    surfaces: [web-next, training]
+    description: >
+      Sending a branded (Resend) email failed. The destructive write that
+      triggered the email already succeeded; the email is courtesy.
+    required: { user_id: uuid }
+    optional:
+      org_id: uuid
+      template: text
+      error_message: text
+  recovery_otp_attempts:
+    surfaces: [web-next]
+    description: >
+      Password-recovery OTP attempt observed by the per-IP rate limiter.
+      Emitted on EVERY attempt (allowed or denied) so admin can detect
+      bursts that partially evade per-Cloudflare-isolate counts.
+    required: { ip_hash: text, attempt_count: int }
+    optional:
+      allowed: bool
+      retry_after_sec: int

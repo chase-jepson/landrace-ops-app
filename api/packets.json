@@ -1,0 +1,45 @@
+[
+  {
+    "slug": "dispensary-startup-kit",
+    "title": "Dispensary Startup Kit",
+    "description": "Everything you need to open a dispensary — licensing, buildout, compliance.",
+    "files": [
+      "legality.md",
+      "licensing.md",
+      "buildout-costs.md",
+      "280e.md",
+      "banking.md"
+    ]
+  },
+  {
+    "slug": "budtender-training",
+    "title": "Budtender Training Pack",
+    "description": "Core knowledge for dispensary staff.",
+    "files": [
+      "budtender-frameworks.md",
+      "customer-personas.md",
+      "consumption-methods.md",
+      "cannabinoids.md",
+      "concentrates-extraction.md"
+    ]
+  },
+  {
+    "slug": "compliance-essentials",
+    "title": "Compliance Essentials",
+    "description": "Reference on legality, labeling, tracking, marketing rules.",
+    "files": [
+      "legality.md",
+      "compliance-metrc.md",
+      "delivery-regulations.md"
+    ]
+  },
+  {
+    "slug": "hemp-cbd-primer",
+    "title": "Hemp & CBD Primer",
+    "description": "Farm Bill, CBD landscape, novel cannabinoids.",
+    "files": [
+      "hemp-cbd.md",
+      "cannabinoids.md"
+    ]
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "transactionResponse": {
+    "responseCode": "1",
+    "transId": "60000000099",
+    "transHash": "ABC",
+    "messages": [{"code": "1", "description": "This transaction has been approved."}]
+  },
+  "messages": {
+    "resultCode": "Ok",
+    "message": [{"code": "I00001", "text": "Successful."}]
+  }
+}

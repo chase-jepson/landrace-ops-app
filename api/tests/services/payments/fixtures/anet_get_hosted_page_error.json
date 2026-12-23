@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "resultCode": "Error",
+    "message": [
+      { "code": "E00001", "text": "An error occurred during processing." }
+    ]
+  }
+}

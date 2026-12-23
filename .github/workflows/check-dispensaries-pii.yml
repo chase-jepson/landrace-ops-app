@@ -1,0 +1,52 @@
+name: check-dispensaries-pii
+
+# Phase 1.4 H-5 fix: enforce the dispensaries PII column allowlist convention.
+#
+# The public.dispensaries table is the only Supabase table that exposes a
+# subset of its columns to anon / authenticated via PostgREST. The
+# 20260429100000 migration installs that gate as a column-level
+# `GRANT SELECT (...) ON public.dispensaries TO anon, authenticated`. The
+# convention is documented in
+# supabase/migrations/20260503040000_dispensaries_pii_allowlist_convention.sql
+# and the canonical column set lives in
+# scripts/dispensaries-pii-allowlist.json.
+#
+# This job runs the static parser at scripts/check_dispensaries_pii_allowlist.py
+# which walks supabase/migrations/*.sql, finds the most recent column-level
+# GRANT SELECT block for dispensaries, and asserts the resulting effective
+# column set matches the JSON exactly. The job FAILS hard on any drift
+# (new column granted but not in JSON, or vice versa) with an actionable
+# message naming the offending columns.
+#
+# Static-only scope: the parser does not connect to a live database. Any
+# grant applied directly via the Supabase dashboard SQL editor is invisible
+# to this check. The job is a guard against the migration-tree drift case,
+# not against runtime drift.
+#
+# Triggers on PRs that touch supabase/migrations/, the JSON allowlist, or
+# the script itself. No new GitHub Actions secrets are required.
+
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+      - "scripts/dispensaries-pii-allowlist.json"
+      - "scripts/check_dispensaries_pii_allowlist.py"
+      - ".github/workflows/check-dispensaries-pii.yml"
+  push:
+    branches: [main]
+
+jobs:
+  assert-allowlist:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Assert dispensaries PII allowlist
+        run: python3 scripts/check_dispensaries_pii_allowlist.py

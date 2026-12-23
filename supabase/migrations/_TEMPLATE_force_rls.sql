@@ -1,0 +1,87 @@
+-- TEMPLATE: FORCE ROW LEVEL SECURITY on a sensitive table.
+--
+-- This file is NOT applied as a migration — it is a copy-paste starting
+-- point. Rename the copy to a real timestamped migration before shipping
+-- (e.g. supabase/migrations/<UTC_yyyymmddHHMMSS>_force_rls_<table>.sql).
+--
+-- Reference: docs/adr/0008-force-rls-implementation-path.md
+--
+-- ============================================================================
+-- When to use which path
+-- ============================================================================
+--
+-- Path A — straight FORCE-only (no carve-out):
+--   Use when NO server-side caller writes to the table as the schema-owner
+--   `postgres` role. Hot path goes through supabase-js with an authenticated
+--   user JWT, and admin tooling either uses the supabase service-role JWT
+--   (BYPASSRLS bypasses FORCE) or doesn't touch the table at all.
+--
+--   Example: 20260503000100_force_rls_sensitive_tables.sql
+--   (organization_purchases — supabase-js writes only).
+--
+--   Pattern:
+--     alter table public.<table> force row level security;
+--
+-- Path B — FORCE + explicit `to postgres` carve-out:
+--   Use when a FastAPI route (or any asyncpg caller) writes/reads the table
+--   via the SUPABASE_POOLER_URL DSN, which authenticates as the schema-owner
+--   `postgres` role. Without an explicit policy, FORCE blocks every owner-role
+--   query and breaks production code paths.
+--
+--   Example: 20260503150000_force_rls_with_owner_policies.sql
+--   (payments, payment_webhook_events, comparison_runs, user_course_access).
+--
+--   Pattern (replace <table> in 4 places):
+--
+--     drop policy if exists <table>_owner_role_all on public.<table>;
+--     create policy <table>_owner_role_all on public.<table>
+--       for all to postgres
+--       using (true) with check (true);
+--     alter table public.<table> force row level security;
+--
+--   The `to postgres` clause makes the schema-owner bypass audit-explicit
+--   (written down in pg_policies) instead of audit-implicit (inferred from
+--   the absence of FORCE).
+--
+-- ============================================================================
+-- Decision checklist before applying
+-- ============================================================================
+--
+-- 1. grep the api/ tree for the table name. Any `INSERT INTO`, `UPDATE`,
+--    `DELETE FROM`, or `SELECT ... FROM` reached via asyncpg → Path B.
+-- 2. grep the web-next/ tree for the table name. Any supabase-js call from
+--    a route handler or Server Action → those use authenticated-user JWTs;
+--    Path A is safe assuming user-scoped policies already exist.
+-- 3. grep supabase/functions/ for the table name. Edge Functions usually
+--    use the service-role JWT (BYPASSRLS), but some pin `postgres` directly;
+--    if so, Path B.
+-- 4. grep scripts/ for the table name. Backfill / seed scripts often
+--    authenticate as schema owner → Path B.
+-- 5. Confirm RLS is already ENABLED on the table. FORCE only matters when
+--    RLS is enabled. If not, add `alter table ... enable row level security;`
+--    above the FORCE line and write user-scoped policies first.
+--
+-- ============================================================================
+-- ADR-0007 discipline (applies to both paths)
+-- ============================================================================
+--
+-- - drop policy IF EXISTS  → idempotent re-apply.
+-- - No BEGIN/COMMIT         → supabase wraps the file in its own tx.
+-- - No CONCURRENTLY         → not applicable to ALTER TABLE / CREATE POLICY.
+-- - File header comment naming the finding/ADR that drove the change.
+
+-- =====================================================================
+-- Path A example — straight FORCE-only
+-- =====================================================================
+
+-- alter table public.<table> force row level security;
+
+-- =====================================================================
+-- Path B example — FORCE + `to postgres` carve-out
+-- =====================================================================
+
+-- drop policy if exists <table>_owner_role_all on public.<table>;
+-- create policy <table>_owner_role_all on public.<table>
+--   for all to postgres
+--   using (true) with check (true);
+-- alter table public.<table> force row level security;

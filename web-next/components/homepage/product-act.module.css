@@ -1,0 +1,140 @@
+/* Structural / positional rules for the ProductAct scrollytelling act.
+ * Animation (scroll-driven transforms) is layered on in Task B2; this module
+ * only defines the static stage geometry. The semantic class names below
+ * (act, stage, actLbl, actimg, numhost, num) are what B2's scroll code queries
+ * via refs/selectors, so they must remain stable.
+ *
+ * Note: CSS modules locally scope class names, so consumers reference these via
+ * the imported `styles` object. The plain global hooks B2 needs (e.g. `.num`)
+ * are also applied as raw classNames on the elements in the component. */
+
+.act {
+  position: relative;
+  /* Scroll track length. The frame() math maps progress across this whole
+   * track regardless of the value: numbers play over the first 55%, the final
+   * view dwells until the late fade (~0.88), and the fade completes by 0.98 -
+   * right at the end of the pinned travel. Dwell is a FRACTION of the track,
+   * so a shorter track keeps the same proportion of dwell while cutting the
+   * blank tail that scrolls between acts. 165vh is the tightest value that
+   * still gives the numbers room to read on the way in (#homepage-tuning). */
+  min-height: 165vh;
+}
+
+/* Collapse the dead scroll between consecutive acts. After an act's content
+ * fades (~p=0.98, near the end of its pinned travel) the sticky stage unpins
+ * and the act's remaining ~stageH of height would scroll past as blank before
+ * the next act pins. Pulling each subsequent act UP by ~that tail makes its
+ * stage start pinning right as the previous one finishes fading, so there's
+ * little-to-no blank background between acts (#homepage-tuning). The overlap
+ * is invisible: the previous stage is already at opacity 0 here. */
+.act + .act {
+  /* Tuned so act2 begins pinning right as act1's content finishes its fade
+   * (act1 fades p=0.88..0.98 of its pinned travel): smaller (e.g. -70vh) left
+   * a blank stretch, larger (-110vh) made the two acts render on top of each
+   * other mid-dwell. -90vh hands off cleanly. */
+  margin-top: -90vh;
+}
+
+.stage {
+  /* Pin BELOW the 56px (h-14) sticky topbar and shrink the height to match, so
+   * the stage's geometric center (where B2 centers the active number) is the
+   * visual center of the usable area, not centered behind the topbar. */
+  position: sticky;
+  top: 3.5rem;
+  height: calc(100svh - 3.5rem);
+  overflow: hidden;
+}
+
+.actLbl {
+  /* The stage already pins just below the topbar, so a small offset from the
+   * stage's own top lands the eyebrow "stuck just under the topbar" during the
+   * act. It lives inside .stage, so it fades automatically with the stage's
+   * opacity at the act handoff (B2 sets stage opacity). */
+  position: absolute;
+  top: 1.25rem;
+  left: 28px;
+  z-index: 5;
+}
+
+.numhost {
+  position: absolute;
+  inset: 0;
+}
+
+.num {
+  /* Home is top:0 / left:0 with origin top-left, exactly matching the validated
+   * mockup math: B2's JS fully owns the transform and computes ABSOLUTE pixel
+   * offsets (centerTop, parkTop, centerX) from this top-left origin. Do NOT add
+   * top:50% / translateY here - the JS overwrites transform but a surviving
+   * top:50% double-counts the vertical offset and pushes every number to the
+   * bottom of the stage. Under reduced motion, globals.css forces
+   * `.num { position: static }`, so these values are inert there. */
+  position: absolute;
+  left: 0;
+  top: 0;
+  /* Width is set by JS each frame (viewport-relative, ~45% of stage capped at
+   * MAX_COLW) so the column scales with the screen and stays in sync with the
+   * centering math. The fallback below only applies before the first frame /
+   * under reduced motion (where .num is forced static anyway). */
+  width: min(86vw, 540px);
+  text-align: center;
+  transform-origin: top left;
+}
+
+.actimg {
+  position: absolute;
+  right: 4%;
+  top: 50%;
+  transform: translateY(-50%);
+  /* Wider image: planned dynamic content (course grid / interactive map) needs
+   * the room. ~68% of the stage on desktop. */
+  width: 68%;
+  /* Viewport-relative height that scales with the screen and feeds the
+   * parked-stack alignment math (which reads this height). */
+  height: min(56vh, 460px);
+  overflow: hidden;
+  /* Stack an optional caption above the media; .actmedia flex-fills the rest. */
+  display: flex;
+  flex-direction: column;
+  /* B2 fades the image in (via the global `on` class) once numbers have parked. */
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.actimg:global(.on) {
+  opacity: 1;
+}
+
+/* Media wrapper inside .actimg: takes the height left after the caption and
+ * clips its content (the grid/map fill it via h-full). */
+.actmedia {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  /* Border + radius are applied via className (it's the bordered card now; the
+   * caption sits above it outside .actmedia). */
+}
+
+/* Mobile: there isn't room for a left number-stack beside a 68% media panel,
+ * so the media goes full-width in the BOTTOM half and the JS parks the numbers
+ * as a row across the TOP half (see the isMobile branch in product-act.tsx).
+ * Keep the 640px breakpoint in sync with `stageW < 640` in the JS. */
+@media (max-width: 639px) {
+  .actimg {
+    right: 4%;
+    left: 4%;
+    width: auto;
+    top: auto;
+    bottom: 5%;
+    transform: none;
+    height: 52vh;
+  }
+}
+
+.actimg img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

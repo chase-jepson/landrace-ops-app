@@ -1,0 +1,13 @@
+{
+  "transaction": {
+    "transId": "60000000001",
+    "submitTimeUTC": "2026-04-25T18:00:00Z",
+    "transactionStatus": "settledSuccessfully",
+    "authAmount": 10.00,
+    "settleAmount": 10.00
+  },
+  "messages": {
+    "resultCode": "Ok",
+    "message": [{"code": "I00001", "text": "Successful."}]
+  }
+}

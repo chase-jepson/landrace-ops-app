@@ -1,0 +1,23 @@
+{
+  "notificationId": "00000000-0000-0000-0000-000000000001",
+  "eventType": "net.authorize.payment.authcapture.created",
+  "eventDate": "2026-04-27T18:00:00Z",
+  "webhookId": "wh_test_1",
+  "payload": {
+    "responseCode": 1,
+    "authCode": "ABC123",
+    "avsResponse": "Y",
+    "authAmount": 10.00,
+    "merchantReferenceId": "fake_session_token_abc",
+    "invoiceNumber": "",
+    "entityName": "transaction",
+    "id": "60000000001",
+    "payment": {
+      "creditCard": {
+        "cardNumber": "XXXX1111",
+        "expirationDate": "XXXX",
+        "cardType": "Visa"
+      }
+    }
+  }
+}

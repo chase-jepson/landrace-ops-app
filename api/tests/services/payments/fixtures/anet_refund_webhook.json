@@ -1,0 +1,19 @@
+{
+  "notificationId": "00000000-0000-0000-0000-000000000002",
+  "eventType": "net.authorize.payment.refund.created",
+  "eventDate": "2026-04-27T19:00:00Z",
+  "webhookId": "wh_test_1",
+  "payload": {
+    "responseCode": 1,
+    "authAmount": 10.00,
+    "merchantReferenceId": "fake_session_token_abc",
+    "entityName": "transaction",
+    "id": "60000000002",
+    "payment": {
+      "creditCard": {
+        "cardNumber": "XXXX1111",
+        "cardType": "Visa"
+      }
+    }
+  }
+}

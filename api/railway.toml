@@ -1,0 +1,14 @@
+[build]
+builder = "dockerfile"
+dockerfilePath = "api/Dockerfile"
+
+[deploy]
+# This command replaces the CMD in api/Dockerfile. Only the port differs:
+# Railway sets PORT. Don't add --forwarded-allow-ips here. It would override
+# FORWARDED_ALLOW_IPS, and with '*' any caller could choose their own
+# rate-limit address. api/tests/test_start_commands.py checks both commands.
+startCommand = "sh -c 'uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-8080} --workers 1 --proxy-headers'"
+healthcheckPath = "/health"
+healthcheckTimeout = 60
+restartPolicyType = "on_failure"
+restartPolicyMaxRetries = 3

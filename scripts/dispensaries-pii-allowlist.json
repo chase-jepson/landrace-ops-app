@@ -1,0 +1,32 @@
+{
+  "$comment": "Canonical non-PII column allowlist for public.dispensaries. Mirrors the GRANT SELECT block in supabase/migrations/20260429100000_rls_dispensaries_lock_pii_columns.sql. PII columns (email, payment_methods) are intentionally absent. See supabase/migrations/20260503040000_dispensaries_pii_allowlist_convention.sql for the convention.",
+  "table": "public.dispensaries",
+  "roles": ["anon", "authenticated"],
+  "allowlist": [
+    "id",
+    "name",
+    "type",
+    "license_type",
+    "address",
+    "city",
+    "state",
+    "zip_code",
+    "country",
+    "latitude",
+    "longitude",
+    "phone",
+    "website",
+    "services",
+    "created_at",
+    "updated_at",
+    "search_tsv",
+    "owner_brand_id",
+    "menu_url",
+    "last_score",
+    "last_score_date"
+  ],
+  "pii_explicitly_held_back": [
+    "email",
+    "payment_methods"
+  ]
+}

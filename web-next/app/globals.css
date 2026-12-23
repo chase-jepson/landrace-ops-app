@@ -1,0 +1,993 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════════════
+   Theme token sets. Originally ported from web/styleguide*.html
+   (now archived under web/.archive/legacy-styleguide/ as of P2 Fix 2,
+   2026-05-02). The canonical snapshot lives in:
+     web-next/src/__tests__/fixtures/canonical-theme-tokens.ts
+   The token-parity vitest suite reads that fixture and asserts every
+   :root[data-theme="…"] block here matches. When you change a token
+   value, update the fixture in the same commit so parity stays loud.
+   ═══════════════════════════════════════════════════════════════ */
+
+:root,
+:root[data-theme="mint-dark"] {
+  color-scheme: dark;
+  --bg-base: #0d0f17;
+  --bg-elevated: #131720;
+  --bg-glass: rgba(19, 23, 32, 0.7);
+  --surface-1: #21242c;
+  --surface-2: #2a2e38;
+  --sidebar-bg: #090b10;
+  --sidebar-border: #1a1d23;
+  /* Phase 3.6 a11y C-5: border tokens are NOT all created equal.
+   *   border-subtle: decorative-only (table row separators, prose hr).
+   *                  Below 3:1 contrast vs surfaces by design, never use
+   *                  on interactive component outlines.
+   *   border:        decorative dividers in non-interactive content.
+   *                  Below 3:1, never use on interactive component outlines.
+   *   border-active: hover/focus emphasis for interactive components.
+   *   border-strong: 3:1+ contrast vs bg-base. Required on Button, Input,
+   *                  FilterPill, MultiSelectPill, Pill — anywhere a focus
+   *                  indicator or selection outline must be discoverable
+   *                  for sighted keyboard users (WCAG SC 1.4.11). */
+  --border: rgba(255, 255, 255, 0.06);
+  --border-subtle: rgba(255, 255, 255, 0.04);
+  --border-active: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.34);
+  --text-primary: #f1f3f8;
+  --text-secondary: #8890a5;
+  --text-muted: #858ba0;
+  --mint: #4dffbb;
+  --mint-muted: #3dbb8a;
+  --mint-soft: rgba(77, 255, 187, 0.12);
+  --mint-dim: rgba(77, 255, 187, 0.06);
+  --mint-glow: rgba(77, 255, 187, 0.25);
+  --destructive: #ef4444;
+  --destructive-glow: rgba(239, 68, 68, 0.25);
+  --warning: #f5a124;
+  --radius-input: 8px;
+  --radius-card: 12px;
+  --radius-pill: 9999px;
+  --shadow-card: rgba(255,255,255,0.05) 0 1px 0 inset, rgba(0,0,0,0.2) 0 -1px 0 inset, rgba(0,0,0,0.32) 0 8px 32px, rgba(0,0,0,0.24) 0 2px 8px;
+  --shadow-button: rgba(255,255,255,0.3) 0 1px 0 inset, rgba(77,255,187,0.25) 0 4px 16px, rgba(0,0,0,0.24) 0 2px 6px;
+  --shadow-hover: rgba(0,0,0,0.4) 0 12px 40px, rgba(0,0,0,0.3) 0 4px 12px;
+  --indica: #a78bfa;
+  --sativa: #fbbf24;
+  --hybrid: #4dffbb;
+}
+
+:root[data-theme="orange-dark"] {
+  color-scheme: dark;
+  /* Same base/surface/text tokens as mint-dark, only accent differs */
+  --bg-base: #0d0f17;
+  --bg-elevated: #131720;
+  --bg-glass: rgba(19, 23, 32, 0.7);
+  --surface-1: #21242c;
+  --surface-2: #2a2e38;
+  --sidebar-bg: #090b10;
+  --sidebar-border: #1a1d23;
+  --border: rgba(255, 255, 255, 0.06);
+  --border-subtle: rgba(255, 255, 255, 0.04);
+  --border-active: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.34);
+  --text-primary: #f1f3f8;
+  --text-secondary: #8890a5;
+  --text-muted: #858ba0;
+  --mint: #ff7a1a;
+  --mint-muted: #d96218;
+  --mint-soft: rgba(255, 122, 26, 0.12);
+  --mint-dim: rgba(255, 122, 26, 0.06);
+  --mint-glow: rgba(255, 122, 26, 0.25);
+  --destructive: #ef4444;
+  --destructive-glow: rgba(239, 68, 68, 0.25);
+  --warning: #f5a124;
+  --radius-input: 8px;
+  --radius-card: 12px;
+  --radius-pill: 9999px;
+  --shadow-card: rgba(255,255,255,0.05) 0 1px 0 inset, rgba(0,0,0,0.2) 0 -1px 0 inset, rgba(0,0,0,0.32) 0 8px 32px, rgba(0,0,0,0.24) 0 2px 8px;
+  --shadow-button: rgba(255,255,255,0.3) 0 1px 0 inset, rgba(255,122,26,0.25) 0 4px 16px, rgba(0,0,0,0.24) 0 2px 6px;
+  --shadow-hover: rgba(0,0,0,0.4) 0 12px 40px, rgba(0,0,0,0.3) 0 4px 12px;
+  --indica: #a78bfa;
+  --sativa: #fbbf24;
+  --hybrid: #4dffbb;
+}
+
+:root[data-theme="forest-light"] {
+  color-scheme: light;
+  --bg-base: #fafaf7;
+  --bg-elevated: #ffffff;
+  --bg-glass: rgba(255, 255, 255, 0.82);
+  --surface-1: #f1f2ed;
+  --surface-2: #e7e9e2;
+  --sidebar-bg: #f4f5f0;
+  --sidebar-border: #e4e6df;
+  --border: rgba(20, 40, 28, 0.08);
+  --border-subtle: rgba(20, 40, 28, 0.04);
+  --border-active: rgba(20, 40, 28, 0.16);
+  --border-strong: rgba(20, 40, 28, 0.49);
+  --text-primary: #14201c;
+  --text-secondary: #546259;
+  --text-muted: #5d6a62;
+  --mint: #1f5d3a;
+  --mint-muted: #2f7a4f;
+  --mint-soft: rgba(31, 93, 58, 0.10);
+  --mint-dim: rgba(31, 93, 58, 0.05);
+  --mint-glow: rgba(31, 93, 58, 0.22);
+  --destructive: #b91c1c;
+  --destructive-glow: rgba(185, 28, 28, 0.22);
+  --warning: #9a5210;
+  --radius-input: 8px;
+  --radius-card: 12px;
+  --radius-pill: 9999px;
+  --shadow-card: rgba(20,40,28,0.04) 0 1px 0 inset, rgba(20,40,28,0.06) 0 1px 2px, rgba(20,40,28,0.04) 0 8px 24px;
+  --shadow-button: rgba(255,255,255,0.4) 0 1px 0 inset, rgba(31,93,58,0.18) 0 4px 14px, rgba(20,40,28,0.06) 0 1px 3px;
+  --shadow-hover: rgba(20,40,28,0.12) 0 12px 32px, rgba(20,40,28,0.06) 0 3px 8px;
+  --indica: #5a36e6;
+  --sativa: #8a5700;
+  --hybrid: #1f5d3a;
+}
+
+:root[data-theme="navy-light"] {
+  color-scheme: light;
+  --bg-base: #f7f8fb;
+  --bg-elevated: #ffffff;
+  --bg-glass: rgba(255, 255, 255, 0.82);
+  --surface-1: #eef1f6;
+  --surface-2: #e3e7ee;
+  --sidebar-bg: #f1f3f8;
+  --sidebar-border: #dfe3eb;
+  --border: rgba(16, 28, 56, 0.08);
+  --border-subtle: rgba(16, 28, 56, 0.04);
+  --border-active: rgba(16, 28, 56, 0.16);
+  --border-strong: rgba(16, 28, 56, 0.48);
+  --text-primary: #0f1a33;
+  --text-secondary: #4b5875;
+  --text-muted: #5d6679;
+  --mint: #1e3a8a;
+  --mint-muted: #2c4fa8;
+  --mint-soft: rgba(30, 58, 138, 0.10);
+  --mint-dim: rgba(30, 58, 138, 0.05);
+  --mint-glow: rgba(30, 58, 138, 0.22);
+  --destructive: #b91c1c;
+  --destructive-glow: rgba(185, 28, 28, 0.22);
+  --warning: #9a5210;
+  --radius-input: 8px;
+  --radius-card: 12px;
+  --radius-pill: 9999px;
+  --shadow-card: rgba(16,28,56,0.04) 0 1px 0 inset, rgba(16,28,56,0.06) 0 1px 2px, rgba(16,28,56,0.04) 0 8px 24px;
+  --shadow-button: rgba(255,255,255,0.4) 0 1px 0 inset, rgba(30,58,138,0.18) 0 4px 14px, rgba(16,28,56,0.06) 0 1px 3px;
+  --shadow-hover: rgba(16,28,56,0.12) 0 12px 32px, rgba(16,28,56,0.06) 0 3px 8px;
+  --indica: #5a36e6;
+  --sativa: #8a5700;
+  --hybrid: #1e3a8a;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Tailwind v4 @theme bridge, MUST use `inline` so utilities
+   resolve to var(--*) at runtime, not snapshot values at build.
+   Pitfall 1 (29-RESEARCH.md §Tailwind v4 @theme inline behavior) -
+   do NOT use legacy theme.extend.colors in tailwind.config.ts.
+   ═══════════════════════════════════════════════════════════════ */
+@theme inline {
+  --color-bg-base: var(--bg-base);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-bg-glass: var(--bg-glass);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-sidebar-bg: var(--sidebar-bg);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-active: var(--border-active);
+  --color-border-strong: var(--border-strong);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-mint: var(--mint);
+  --color-mint-muted: var(--mint-muted);
+  --color-mint-soft: var(--mint-soft);
+  --color-mint-dim: var(--mint-dim);
+  --color-mint-glow: var(--mint-glow);
+  --color-destructive: var(--destructive);
+  --color-destructive-glow: var(--destructive-glow);
+  --color-warning: var(--warning);
+  --color-indica: var(--indica);
+  --color-sativa: var(--sativa);
+  --color-hybrid: var(--hybrid);
+
+  --radius-input: var(--radius-input);
+  --radius-card: var(--radius-card);
+  --radius-pill: var(--radius-pill);
+
+  --z-sticky: 10;
+  /* Sticky table headers must stack above their own table body but below
+     the page-level sticky tab bar (which uses --z-sticky). The dedicated
+     token + isolate on the table wrapper keeps the thead from being
+     occluded by hovered rows or sibling elements. Issue #98/#114/#119. */
+  --z-sticky-table: 11;
+  /* Leaflet internal panes use z-index 400+; the fixed sidebar and filter
+     dropdowns both need to sit above leaflet so the map never covers
+     chrome. */
+  --z-fixed: 450;
+  --z-dropdown: 500;
+  --z-modal-backdrop: 600;
+  --z-modal: 700;
+  /* Plan 29.1-08 (Gate 1 re-walk issue 2): Radix Popover inside a Radix
+     Dialog, both portal to document.body, so stacking order follows DOM
+     order and the Dialog (mounted later) wins. FilterPills inside the
+     bottom-sheet need their Popover.Content to raise above --z-modal (700).
+     750 slots between --z-modal and --z-toast so toasts still win. */
+  --z-dropdown-in-modal: 750;
+  --z-toast: 800;
+  --z-tooltip: 900;
+
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  /* Phase 33-14 — admin surface color tokens per tool (per 33-UI-SPEC). */
+  --color-surface-compare: #8b5cf6;    /* violet-500 — Phase 32 */
+  --color-surface-training: #10b981;   /* emerald-500 — Phase 30 */
+  --color-surface-website: #f59e0b;    /* amber-500  — Phase 28 */
+
+  /* Phase 33-14 — Alert pill state. */
+  --color-alerts-firing: #ef4444;      /* red-500 */
+  --color-alerts-ok: #10b981;          /* emerald-500 */
+
+  /* Phase 33-14 — Admin-specific sizing. */
+  --admin-sidebar-expanded: 240px;
+  --admin-sidebar-collapsed: 56px;
+  --admin-row-compact: 32px;
+  --admin-kpi-card-height: 160px;
+  --admin-page-max-width: 1440px;
+}
+
+/* Phase 33-14 — admin sidebar rail nav-item utility classes.
+   Mirror the Phase 30 nav style; used by AdminSidebar so each link can be
+   styled with one short className rather than a deeply-nested expression. */
+.admin-nav-item {
+  @apply flex items-center gap-3 rounded-md px-3 py-2 text-sm text-neutral-300 hover:bg-neutral-800 hover:text-neutral-50 transition-colors;
+}
+.admin-nav-item-active {
+  @apply bg-neutral-800 text-emerald-400;
+}
+.admin-kbd {
+  @apply inline-flex items-center justify-center rounded border border-neutral-700 bg-neutral-900 px-1.5 py-0.5 text-[10px] font-mono text-neutral-400;
+}
+
+html,
+body {
+  background: var(--bg-base);
+  color: var(--text-primary);
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+/* Offset anchor-scrolled sections below the 14-unit sticky AppShell topbar. */
+[id^="sg-"] {
+  scroll-margin-top: 5rem;
+}
+
+/* Catalog view toggle, both table + card panels render server-side, toggled
+   via data-current-view on the parent so switching is instant (no re-fetch). */
+.catalog-view-root[data-current-view="table"] > [data-view="card"] { display: none; }
+.catalog-view-root[data-current-view="card"] > [data-view="table"] { display: none; }
+
+/* Plan 29-14 v3: collapsible sidebar. Labels collapse to width:0 so the
+   64px icon rail sits flush. On hover the aside expands and reveals labels
+   with a short crossfade. */
+.sidebar-label {
+  display: inline-block;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-width 200ms ease-out, opacity 150ms ease-out;
+}
+.group\/sidebar:hover .sidebar-label {
+  max-width: 12rem;
+  opacity: 1;
+}
+
+/* Phase 33.x option-A: nested admin children render under an expandable
+ * parent inside the sidebar. When the rail is collapsed (no group-hover)
+ * we hide the entire children container so the rail stays a clean column
+ * of top-level icons; on hover the rail expands and the children animate in
+ * alongside the labels. */
+.sidebar-children {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transition: max-height 200ms ease-out, opacity 150ms ease-out;
+}
+.group\/sidebar:hover .sidebar-children {
+  max-height: 80rem;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Plan 29-14: Market Scan map styling. Mint divIcon markers match the
+   styleguide. OpenStreetMap tiles are light, so dark themes invert them. */
+.map-tiles-dark { filter: invert(1) hue-rotate(180deg) grayscale(0.6) brightness(0.85); }
+.leaflet-container { background: var(--bg-base) !important; }
+.leaflet-control-zoom { border: none !important; }
+.leaflet-control-zoom a {
+  background: var(--bg-elevated) !important;
+  color: var(--text-secondary) !important;
+  border: 1px solid var(--border) !important;
+  width: 34px !important;
+  height: 34px !important;
+  line-height: 34px !important;
+  font-size: 18px !important;
+}
+.leaflet-control-zoom a:hover {
+  background: var(--surface-1) !important;
+  color: var(--text-primary) !important;
+}
+.dispensary-marker {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mint);
+  opacity: 0.85;
+  box-shadow: 0 0 8px var(--mint-glow);
+  transition: transform 0.15s, opacity 0.15s, box-shadow 0.15s;
+  cursor: pointer;
+}
+.dispensary-marker:hover {
+  opacity: 1;
+  transform: scale(1.35);
+  box-shadow: 0 0 14px var(--mint-glow);
+}
+
+/* #356: homepage Market Scan map - score-bearing markers (the number lives
+   inside the dot) + a name-free hover tooltip. Theme accent via mint tokens,
+   so it reads on all four tile sets. */
+.hp-score-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--mint);
+  color: var(--bg-base);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  border: 2px solid var(--bg-base);
+  box-shadow: 0 0 10px var(--mint-glow);
+  transition: transform 0.15s, box-shadow 0.15s;
+  cursor: default;
+}
+.hp-score-marker:hover {
+  transform: scale(1.18);
+  box-shadow: 0 0 16px var(--mint-glow);
+}
+.hp-score-tooltip.leaflet-tooltip {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-card);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+}
+.hp-score-tooltip.leaflet-tooltip-top::before {
+  border-top-color: var(--border);
+}
+.leaflet-marker-cluster,
+.marker-cluster {
+  /* Plan 29-13: cluster ring + bg track the active theme accent (mint
+     on mint-dark, orange on orange-dark, forest-green on forest-light,
+     navy on navy-light) via the mint-soft/glow alpha tokens. Count text
+     uses text-primary so it stays legible on both dark and light tiles. */
+  background: var(--mint-soft) !important;
+  border: 2px solid var(--mint-glow) !important;
+  border-radius: 50% !important;
+  color: var(--text-primary) !important;
+  font-family: var(--font-mono), monospace !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  /* Center the inner count span on the circle. Leaflet's default layout
+     uses a text-offset div that renders off-center on custom-styled
+     clusters. */
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.marker-cluster div {
+  background: transparent !important;
+  color: var(--text-primary) !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  /* Counter the default top margin Leaflet applies to this inner div. */
+  margin: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+}
+.marker-cluster span {
+  line-height: 1 !important;
+}
+.leaflet-popup-content-wrapper {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-card) !important;
+  color: var(--text-primary) !important;
+}
+.leaflet-popup-tip {
+  background: var(--bg-elevated) !important;
+}
+.leaflet-popup-close-button {
+  color: var(--text-muted) !important;
+}
+.leaflet-popup-close-button:hover {
+  color: var(--text-primary) !important;
+}
+
+/* Token-aware prose, used by MarkdownView. Replaces Tailwind Typography's
+   prose-neutral palette with CSS-var tokens so markdown re-tints per theme. */
+.prose-tokens {
+  color: var(--text-primary);
+  line-height: 1.65;
+}
+.prose-tokens :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--text-primary);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-top: 1.5em;
+  margin-bottom: 0.6em;
+}
+.prose-tokens h1 { font-size: 1.875rem; }
+.prose-tokens h2 { font-size: 1.5rem; }
+.prose-tokens h3 { font-size: 1.25rem; }
+.prose-tokens h4 { font-size: 1.125rem; }
+.prose-tokens p,
+.prose-tokens li {
+  color: var(--text-secondary);
+}
+.prose-tokens p + p { margin-top: 1em; }
+.prose-tokens a {
+  color: var(--mint);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.prose-tokens a:hover { color: var(--mint-muted); }
+.prose-tokens code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: var(--surface-1);
+  color: var(--text-primary);
+  padding: 0.15em 0.4em;
+  border-radius: var(--radius-input);
+}
+.prose-tokens pre {
+  font-family: var(--font-mono);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  padding: 1rem;
+  border-radius: var(--radius-input);
+  overflow-x: auto;
+  margin: 1em 0;
+}
+.prose-tokens pre code {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+}
+.prose-tokens blockquote {
+  border-left: 3px solid var(--mint-glow);
+  padding: 0.25em 0 0.25em 1em;
+  color: var(--text-secondary);
+  font-style: italic;
+  margin: 1em 0;
+}
+.prose-tokens ul,
+.prose-tokens ol {
+  margin: 1em 0;
+  padding-left: 1.5em;
+}
+.prose-tokens ul { list-style: disc; }
+.prose-tokens ol { list-style: decimal; }
+.prose-tokens hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 2em 0;
+}
+.prose-tokens table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1em 0;
+  font-size: 0.875em;
+}
+.prose-tokens th,
+.prose-tokens td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+.prose-tokens th {
+  background: var(--surface-1);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.prose-tokens img {
+  max-width: 100%;
+  border-radius: var(--radius-input);
+  border: 1px solid var(--border);
+}
+
+/* Phase 30: Lesson reader prose overrides.
+   Scoped to `.lesson-prose` so the styleguide and reference library keep
+   their existing prose-tokens treatment. The lesson reader gets a tighter,
+   more editorial rhythm calibrated for long-form reading at ~720px column. */
+.lesson-prose .prose-tokens {
+  line-height: 1.72;
+  font-size: 1.0625rem;
+  color: var(--text-primary);
+}
+.lesson-prose .prose-tokens p,
+.lesson-prose .prose-tokens li {
+  color: var(--text-primary);
+}
+.lesson-prose .prose-tokens p {
+  margin: 0 0 1.15em;
+}
+/* Tighter, larger H2 with breathing room above. The active section's
+   leading H2 is the visual anchor of the reading column. */
+.lesson-prose .prose-tokens h2 {
+  font-size: 1.875rem;
+  letter-spacing: -0.022em;
+  line-height: 1.18;
+  margin-top: 0;
+  margin-bottom: 0.7em;
+  font-weight: 600;
+}
+@media (min-width: 768px) {
+  .lesson-prose .prose-tokens h2 { font-size: 2rem; }
+}
+.lesson-prose .prose-tokens h3 {
+  font-size: 1.25rem;
+  letter-spacing: -0.012em;
+  margin-top: 2em;
+  margin-bottom: 0.5em;
+  font-weight: 600;
+}
+.lesson-prose .prose-tokens h4 {
+  font-size: 1.0625rem;
+  letter-spacing: -0.008em;
+  margin-top: 1.75em;
+  margin-bottom: 0.35em;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+/* Inline links: subtle hover underline, color-only at rest. */
+.lesson-prose .prose-tokens a {
+  color: var(--mint);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+.lesson-prose .prose-tokens a:hover {
+  color: var(--mint);
+  border-bottom-color: var(--mint);
+}
+/* Premium blockquote: mint left rule, surface-1 fill, upright (not italic). */
+.lesson-prose .prose-tokens blockquote {
+  border-left: 3px solid var(--mint);
+  background: var(--surface-1);
+  padding: 1em 1.25em;
+  margin: 1.5em 0;
+  border-radius: 0 var(--radius-input) var(--radius-input) 0;
+  font-style: normal;
+  color: var(--text-primary);
+}
+.lesson-prose .prose-tokens blockquote > :first-child { margin-top: 0; }
+.lesson-prose .prose-tokens blockquote > :last-child { margin-bottom: 0; }
+/* Code blocks: card radius, ample padding, mono stack. */
+.lesson-prose .prose-tokens pre {
+  border-radius: var(--radius-card);
+  padding: 1.1rem 1.25rem;
+  margin: 1.4em 0;
+  font-size: 0.875em;
+  line-height: 1.6;
+}
+.lesson-prose .prose-tokens code {
+  font-size: 0.92em;
+}
+/* Tables: row-separator only, no full grid; airier rows. */
+.lesson-prose .prose-tokens table {
+  font-size: 0.95em;
+  margin: 1.5em 0;
+}
+.lesson-prose .prose-tokens th,
+.lesson-prose .prose-tokens td {
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 0.7rem 0.9rem;
+}
+.lesson-prose .prose-tokens th {
+  background: transparent;
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  font-weight: 600;
+  border-bottom-color: var(--text-muted);
+}
+.lesson-prose .prose-tokens tr:last-child td { border-bottom: 0; }
+/* Lists: tighter, bullet color tinted for hierarchy. */
+.lesson-prose .prose-tokens ul,
+.lesson-prose .prose-tokens ol {
+  margin: 1em 0 1.2em;
+  padding-left: 1.4em;
+}
+.lesson-prose .prose-tokens li { margin: 0.35em 0; }
+.lesson-prose .prose-tokens li::marker { color: var(--mint); }
+/* Horizontal rules: subtle, with extra breathing space. */
+.lesson-prose .prose-tokens hr {
+  margin: 2.4em 0;
+  border-top-color: var(--border);
+}
+/* Strong: full text-primary weight for emphasis-without-italic. */
+.lesson-prose .prose-tokens strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Phase 29.1: Drawer animation keyframes.
+ * Backs the Tailwind v4 utility classes used by `web-next/components/ui/drawer.tsx`
+ * (existing right-side drawer) and the new left + bottom variants added in Plan 29.1-01.
+ * The project does NOT install `tailwindcss-animate` or `tw-animate-css` (D-19 forbids
+ * new tooling beyond Playwright); these keyframes are the minimum surface area to make
+ * `data-[state=open]:slide-in-from-{right,left,bottom}` and `fade-in-0` resolve. */
+
+@keyframes slide-in-from-right {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(0); }
+}
+@keyframes slide-out-to-right {
+  from { transform: translateX(0); }
+  to   { transform: translateX(100%); }
+}
+@keyframes slide-in-from-left {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(0); }
+}
+@keyframes slide-out-to-left {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-100%); }
+}
+@keyframes slide-in-from-bottom {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+@keyframes slide-out-to-bottom {
+  from { transform: translateY(0); }
+  to   { transform: translateY(100%); }
+}
+@keyframes fade-in-0 {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes fade-out-0 {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+@keyframes progress-indeterminate {
+  /* Slides a 33%-wide highlight bar from off-left to off-right, so the
+   * progress track always reads as "moving" without committing to a
+   * specific percentage. Used by ProgressPanel when total === 0 (the
+   * pre-cohort-pick window where we genuinely don't have a numerator
+   * yet). */
+  0%   { transform: translateX(0%); }
+  100% { transform: translateX(400%); }
+}
+
+/* Animation entry / exit base classes, Tailwind utility selectors `data-[state=open]:animate-in`
+ * and `data-[state=closed]:animate-out` resolve to these. UI-SPEC §B locks: 200ms enter ease-out,
+ * 150ms exit ease-in.
+ *
+ * Plan 29.1-08 (Gate 1 re-walk issue 1): the 29.1-07 attempt wrapped these in `@layer utilities`
+ * which defines plain CSS classes but does NOT register them in Tailwind v4's utility/variant
+ * engine. Variant selectors like `data-[state=open]:slide-in-from-left` fall through unmatched
+ * and the drawer snaps open with no animation. Tailwind v4's native `@utility` directive IS
+ * the registration call, one `@utility name { ... }` block per utility, no wrapping layer. */
+@utility animate-in {
+  animation-duration: 200ms;
+  animation-timing-function: ease-out;
+  animation-fill-mode: forwards;
+}
+@utility animate-out {
+  animation-duration: 150ms;
+  animation-timing-function: ease-in;
+  animation-fill-mode: forwards;
+}
+@utility slide-in-from-right  { animation-name: slide-in-from-right; }
+@utility slide-out-to-right   { animation-name: slide-out-to-right; }
+@utility slide-in-from-left   { animation-name: slide-in-from-left; }
+@utility slide-out-to-left    { animation-name: slide-out-to-left; }
+@utility slide-in-from-bottom { animation-name: slide-in-from-bottom; }
+@utility slide-out-to-bottom  { animation-name: slide-out-to-bottom; }
+@utility fade-in-0            { animation-name: fade-in-0; }
+@utility fade-out-0           { animation-name: fade-out-0; }
+
+/* Reduced motion respect, Radix Dialog already short-circuits its own animations,
+ * but defense-in-depth for any consumer that hits these utilities directly. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-in, .animate-out,
+  .slide-in-from-right, .slide-out-to-right,
+  .slide-in-from-left,  .slide-out-to-left,
+  .slide-in-from-bottom, .slide-out-to-bottom,
+  .fade-in-0, .fade-out-0 {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  /* Plan 33-A11y L-2: sidebar collapse-on-hover transitions also need to
+   * respect reduced motion. The opacity / max-width transitions in
+   * .sidebar-label and .sidebar-children otherwise still animate. */
+  .sidebar-label, .sidebar-children {
+    transition: none !important;
+  }
+  /* Homepage ProductAct (Task B1): with reduced motion the scroll
+   * choreography (Task B2) early-returns, so collapse the act into a simple
+   * static vertical layout. Numbers stack and the image sits below them,
+   * resetting all the sticky / absolute / transform geometry. */
+  .act {
+    min-height: auto !important;
+    height: auto !important;
+    /* The motion build overlaps consecutive acts (-70vh) to kill the scroll
+     * gap; under reduced motion the acts are static, so reset that overlap. */
+    margin-top: 0 !important;
+  }
+  .stage {
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .numhost {
+    position: static !important;
+  }
+  .num {
+    position: static !important;
+    transform: none !important;
+    opacity: 1 !important;
+    width: auto !important;
+    text-align: left !important;
+  }
+  .actimg {
+    position: static !important;
+    transform: none !important;
+    width: 100% !important;
+    height: auto !important;
+    margin-top: 1rem;
+  }
+}
+
+/* Plan 29.1-08 (Gate 1 re-walk issue 4): restore zebra striping on the
+ * sticky first column in DataGrid's `sticky-col` responsive mode.
+ *
+ * Row zebra is applied via Tailwind's `odd:bg-bg-elevated even:bg-surface-1/40`
+ * on `<tr>`, but the old sticky `<td>` painted `bg-bg-elevated` unconditionally
+ * so every sticky cell looked like an odd row. These rules re-paint the sticky
+ * cell to match the row's stripe, scoped to `.data-grid-responsive` so they
+ * only fire on grids that opted in. The even-row color mirrors the Tailwind
+ * emission of `bg-surface-1/40` (color-mix of --surface-1 at 40% with
+ * transparent) so the hue matches regardless of theme.
+ *
+ * Header `<th>` sticky cells already use `bg-sidebar-bg` inline, no zebra
+ * there, so we restrict these rules to `tbody td`. */
+.data-grid-responsive tbody tr:nth-child(odd) > td[data-sticky-first] {
+  background-color: var(--bg-elevated);
+}
+.data-grid-responsive tbody tr:nth-child(even) > td[data-sticky-first] {
+  /* Must be fully opaque, the row's translucent `bg-surface-1/40` stripe cannot
+   * carry through to the sticky cell or scrolling columns bleed through it.
+   * Use solid `--surface-1` here; the 1-step-lighter contrast reads cleanly and
+   * matches the theme family. (29.1-09 fix) */
+  background-color: var(--surface-1);
+}
+/* Above md the sticky behavior is dropped (md:static on the cell); clear the
+ * override so the row's own Tailwind-applied zebra handles it directly. */
+@media (min-width: 768px) {
+  .data-grid-responsive tbody tr:nth-child(odd) > td[data-sticky-first],
+  .data-grid-responsive tbody tr:nth-child(even) > td[data-sticky-first] {
+    background-color: transparent;
+  }
+}
+
+/* Video caption (WebVTT) cue styling. Browsers render <track kind="captions">
+ * cues inside a shadow root; ::cue is the only selector that reaches them.
+ * Most font properties work; padding does not (the cue background hugs the
+ * glyphs by spec), so we use line-height to add vertical breathing room and
+ * accept the snug horizontal hug. */
+::cue {
+  font-family: var(--font-sans);
+  font-weight: 200;
+  line-height: 1.6;
+  background-color: rgba(0, 0, 0, 0.85);
+  color: #fff;
+}
+
+/* Pass 2 — landscape immersive mode for the lesson reader.
+ *
+ * CONTRACT (Plan 33-A11y L-7): the body data attribute MUST be set to
+ * exactly "lesson" by LessonReader's mount effect and cleared on unmount.
+ * Other components MUST NOT write data-landscape-immersive — the rule
+ * below targets the literal value and a typo will silently disable the
+ * mode. See web-next/components/operations-academy/reader/lesson-reader.tsx.
+ *
+ * Triggered when:
+ *   1. document.body[data-landscape-immersive="lesson"] (set by LessonReader
+ *      on mount, cleared on unmount), AND
+ *   2. The viewport is landscape AND short (<= 600px tall)
+ *
+ * The 600px height ceiling targets phones in landscape (iPhone landscape
+ * is ~390-430px tall; Android phones 360-450px) without catching iPads
+ * (~820px+) or desktop monitors (1080px+) that happen to be wide. Tablets
+ * and desktops have plenty of vertical room and keep the standard layout.
+ *
+ * Hides:
+ *   - The app-shell topbar (h-14 sticky)
+ *   - The lesson sticky context bar (course breadcrumb + Lesson X of Y)
+ *   - The lesson title block (eyebrow + h1 + summary)
+ *   - The mobile sections drawer's inline "Section X of Y" pill row stays
+ *     visible — it's how the user navigates without the chrome
+ * Trims <main>'s top padding so the video can sit flush under the
+ * (now-invisible) chrome.
+ */
+@media (orientation: landscape) and (max-height: 600px) {
+  body[data-landscape-immersive="lesson"] [data-app-shell-topbar],
+  body[data-landscape-immersive="lesson"] [data-lesson-context-bar],
+  body[data-landscape-immersive="lesson"] [data-lesson-title-block] {
+    display: none;
+  }
+  /* The <main> in app-shell has px-4 py-6 md:px-10 md:py-10. Drop top
+   * padding so the lesson reader's article rises to the top edge. The
+   * lesson reader's own page wrapper has `-my-4` which now over-pulls
+   * a bit; the .lesson-immersive-page rule below normalizes it. */
+  body[data-landscape-immersive="lesson"] main {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+  body[data-landscape-immersive="lesson"] .lesson-immersive-root {
+    margin-top: 0;
+    margin-bottom: 0;
+    gap: 0.75rem;
+    padding-bottom: 1rem;
+  }
+}
+
+
+/* Print styles for /market-scan/report - clean PDF output. */
+@media print {
+  /* PR 3.6 (refs #152): zero @page margin so the navy bg paints edge-
+     to-edge on the printed PDF. The historical 0.6in/0.55in margins
+     left a narrow grey strip around the dark report card on print
+     viewers that paint their own viewer chrome behind the page. The
+     paid-report-view + PrintSection wrappers below now own their own
+     padding so the visual rhythm is preserved without relying on the
+     @page margin. */
+  @page {
+    size: Letter;
+    margin: 0;
+  }
+
+  /* PR 3.7 (refs #152) item #3: kill OpenType contextual ligatures and
+     discretionary ligatures inside the printed report. Without this,
+     Chromium's print renderer was substituting the ASCII
+     hyphen between letter+digit pairs ("Flower - 3.5g", "Vape - 1g")
+     with an en-dash glyph at certain font scales, violating the
+     load-bearing em-dash rule. `font-variant-ligatures: none` is the
+     modern toggle; `font-feature-settings` is the belt-and-suspenders
+     fallback for older font stacks that ignore the high-level
+     property. Scoped to the print-only paid report container so other
+     surfaces still get standard ligature behavior. */
+  [data-testid='paid-report-view'],
+  [data-testid='paid-report-view'] * {
+    font-variant-ligatures: none !important;
+    font-feature-settings: "liga" 0, "clig" 0, "calt" 0, "dlig" 0 !important;
+  }
+
+  /* Print-locked dark navy theme — matches mint-dark so the PDF reads
+     like the on-screen report. Flatten elevated surfaces to bg-base so
+     there is no lighter frame around the report content. */
+  [data-theme] {
+    --color-bg-base: #0d0f17;
+    --color-bg-elevated: #0d0f17;
+    --color-bg-surface-1: #0d0f17;
+  }
+
+  /* PR 3.6: paint the navy edge-to-edge by clearing every wrapping
+     ancestor's background and forcing html/body to navy. Without this
+     sweep, Cloudflare/Next's page wrappers (`<main>`, the AppShell
+     scroll container, body) keep their default light-grey surface
+     under print mode and a narrow grey gutter shows around the report
+     card. */
+  html,
+  body {
+    background: #0d0f17 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Belt-and-suspenders: anything Tailwind generated for the chrome
+     gets stripped in print regardless of inline classes. */
+  [data-app-shell-sidebar],
+  [data-app-shell-topbar],
+  [data-radix-toast-viewport] {
+    display: none !important;
+  }
+
+  /* Ensure the body's flex layout collapses cleanly without sidebar spacer. */
+  body > div[class*='min-h-screen'] {
+    display: block !important;
+    background: #0d0f17 !important;
+  }
+
+  /* Report content gets a clean page. The 0.55in horizontal padding
+     replaces the historical @page margin so the navy bg paints
+     edge-to-edge but the report card still has comfortable gutters. */
+  [data-testid='paid-report-view'] {
+    max-width: none !important;
+    padding: 0.6in 0.55in !important;
+    gap: 1.25rem !important;
+    background: #0d0f17 !important;
+  }
+
+  /* Each major section avoids being split mid-card across pages. */
+  [data-testid='paid-report-view'] section,
+  [data-testid='paid-report-view'] article {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Headers must not orphan from their first content block. */
+  [data-testid='paid-report-view'] h1,
+  [data-testid='paid-report-view'] h2,
+  [data-testid='paid-report-view'] h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* Print-only sections start each major chapter on a new page.
+     PR 3.8: skip the FIRST PrintSection (the Cover). Without this
+     :not exception every PrintSection gets `break-before: page`
+     unconditionally, so the cover gets pushed onto page 2 and
+     page 1 of the PDF renders blank navy. The cover stays on
+     page 1 by inheriting the document's natural first-page flow;
+     subsequent sections still force a fresh page via the
+     `breakBefore` prop on PrintSection (Tailwind
+     `break-before-page`). */
+  [data-print-page-break]:not(:first-of-type) {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  /* Hide buttons (footer Save-as-PDF, Re-run CTA, any "Details" buttons)
+     since they are not actionable on paper. */
+  [data-testid='paid-report-view'] button,
+  [data-testid='paid-report-view'] a[role='button'] {
+    display: none !important;
+  }
+
+  /* Tabular content keeps mid-row breaks legible. */
+  table {
+    page-break-inside: auto;
+  }
+  thead {
+    display: table-header-group;
+  }
+  tr {
+    page-break-inside: avoid;
+  }
+}

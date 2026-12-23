@@ -1,0 +1,13 @@
+{
+  "notificationId": "00000000-0000-0000-0000-000000000003",
+  "eventType": "net.authorize.payment.void.created",
+  "eventDate": "2026-04-27T19:30:00Z",
+  "webhookId": "wh_test_1",
+  "payload": {
+    "responseCode": 1,
+    "authAmount": 10.00,
+    "merchantReferenceId": "fake_session_token_abc",
+    "entityName": "transaction",
+    "id": "60000000003"
+  }
+}

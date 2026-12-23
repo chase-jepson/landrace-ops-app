@@ -1,0 +1,9 @@
+{
+  "token": "FAKE_HOSTED_FORM_TOKEN_ABC123",
+  "messages": {
+    "resultCode": "Ok",
+    "message": [
+      { "code": "I00001", "text": "Successful." }
+    ]
+  }
+}

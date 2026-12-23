@@ -1,0 +1,14 @@
+[project]
+name = "landrace-ops"
+version = "0.1.0"
+description = "Landrace Ops: backend and scripts for a dispensary-operator web app"
+requires-python = ">=3.12"
+license = "MIT"
+# API dependencies live in api/pyproject.toml.
+
+[tool.setuptools]
+packages = []
+
+[tool.pytest.ini_options]
+testpaths = ["api/tests"]
+asyncio_mode = "auto"

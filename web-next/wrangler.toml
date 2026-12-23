@@ -1,0 +1,16 @@
+name = "landrace-ops-web"
+main = ".open-next/worker.js"
+compatibility_date = "2026-04-19"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+
+# NEXT_PUBLIC_* vars are inlined at BUILD TIME via web-next/.env.production,
+# not Worker runtime env. Do not add NEXT_PUBLIC_API_BASE_URL under [vars] here —
+# it would set Worker env that the client bundle cannot see, and mask missing
+# build-time config. See web-next/.env.example for the build-time convention.
+
+# Routes / custom domain binding happens via the Cloudflare dashboard (Workers & Pages → landrace-ops-web → Triggers → Custom Domains).

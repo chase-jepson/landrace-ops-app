@@ -1,0 +1,15 @@
+{
+  "notificationId": "00000000-0000-0000-0000-000000000004",
+  "eventType": "net.authorize.payment.authorization.declined",
+  "eventDate": "2026-04-27T20:00:00Z",
+  "webhookId": "wh_test_1",
+  "payload": {
+    "responseCode": 2,
+    "responseReasonCode": 6,
+    "responseReasonDescription": "Invalid Card Number.",
+    "authAmount": 10.00,
+    "merchantReferenceId": "fake_session_token_abc",
+    "entityName": "transaction",
+    "id": "60000000004"
+  }
+}

@@ -1,0 +1,35 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+coverage/
+
+# Secrets and local settings
+.env
+.env.local
+.env.local.sh
+.env.local.sh.bak
+.env.production
+.claude/
+
+# Private scoring weights (see SCORING_WEIGHTS_PATH)
+weights.json
+
+# Local data and logs
+data/*
+!data/.gitkeep
+logs/
+
+# Supabase CLI state
+supabase/.temp/
+
+.DS_Store
+.idea/

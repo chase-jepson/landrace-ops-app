@@ -1,0 +1,56 @@
+name: admin-isolation
+
+# Plan 33-18 Task 2 — bundle isolation CI gate (SC #14).
+#
+# Builds web-next from a clean checkout, then runs the admin-isolation guard
+# (scripts/assert_admin_isolation.ts). The guard fails CI hard if:
+#   1. Source-graph stage 1 finds any "use client" module that transitively
+#      imports lib/admin/**, app/(admin)/**, or recharts (FORBIDDEN_PACKAGES).
+#   2. Build-stage 2 sentinel grep finds AdminShell / AdminSidebar /
+#      JsonDiffDrawer / RUBRIC_WEIGHTS / admin_activity_feed /
+#      alert_conditions_state / custom_access_token_hook / @/lib/admin/ in
+#      any .next/static/chunks/*.js.
+#
+# This is the load-bearing enforcement of "admin code MUST NOT ship to
+# non-admin users" — backstops Plan 33-14's server-only imports and Plan
+# 33-15's next/dynamic({ ssr: false }) recharts wrapper.
+
+on:
+  pull_request:
+    paths:
+      - "web-next/**"
+      - "scripts/assert_admin_isolation.*"
+      - ".github/workflows/admin-isolation.yml"
+
+jobs:
+  build-and-assert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web-next
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web-next/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      # NEXT_PUBLIC_* vars are baked into the bundle at build time. We pass
+      # placeholders so `next build` succeeds without leaking real secrets;
+      # the isolation guard only inspects code shape, not runtime config.
+      - name: Build (production)
+        env:
+          NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:8000
+          NEXT_PUBLIC_SUPABASE_URL: https://ci-placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+        run: npm run build
+
+      - name: Assert admin bundle isolation
+        run: npm run assert:admin-isolation

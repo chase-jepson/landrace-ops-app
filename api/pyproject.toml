@@ -1,0 +1,71 @@
+[project]
+name = 'cannabis-public-api'
+version = '0.1.0'
+requires-python = '>=3.12'
+dependencies = [
+    'fastapi>=0.115',
+    'uvicorn[standard]>=0.34',
+    'asyncpg>=0.30',
+    'pydantic>=2.9',
+    'python-dotenv',
+    'tenacity',
+    'httpx',
+    'orjson',
+    # Renders the report PDF in headless Chromium.
+    'playwright>=1.58',
+    'procrastinate>=3.7.2',
+    # Procrastinate imports `psycopg` at module-load time; without the binary
+    # distribution wheel, prod images (python:3.12-slim) lack libpq and crash
+    # on import. `psycopg[binary]` ships libpq bundled. Do NOT drop this dep
+    # even if procrastinate pulls psycopg transitively — the transitive pull
+    # doesn't guarantee the binary extra.
+    'psycopg[binary]>=3.2',
+    'stripe>=15.0.0',
+    'email-validator>=2.2.0',
+    # Plan 32-07: PyJWT for Supabase JWT verification (current_user dep).
+    # The [crypto] extra pulls in `cryptography`, required for ES256/RS256
+    # asymmetric verification against the project's JWKS (Plan 33-09 admin
+    # routes). Without [crypto] PyJWT silently fails to verify ES256 tokens
+    # — manifests as a generic 500 with no JSON body on /api/admin/*.
+    # Discovered 2026-04-26 when Phase 33 admin pages 500'd in production.
+    'pyjwt[crypto]>=2.12',
+    # Plan 30.1-06 (post-deploy fix): renders certificate PNGs on Railway after
+    # OpenNext on Cloudflare Workers rejected the @vercel/og edge runtime.
+    'Pillow>=11',
+    # Issue #10: per-IP rate limiting on /api/compare/*. slowapi's IP key
+    # comes from api/client_ip.py. Behind a proxy it needs a setting; see
+    # README.md. The budget is 30 requests per minute per IP.
+    'slowapi>=0.1.9',
+]
+
+[project.optional-dependencies]
+dev = [
+    'pytest>=8',
+    'pytest-asyncio>=0.24',
+    'pytest-mock>=3.14',
+    'respx>=0.21',
+    'ruff',
+    'black',
+]
+
+# The code runs from the repo root (`api.main:app`); nothing here is packaged.
+[tool.setuptools]
+packages = []
+
+[tool.pytest.ini_options]
+testpaths = ['api/tests']
+asyncio_mode = 'auto'
+addopts = '-x -q'
+
+[tool.ruff]
+line-length = 100
+indent-width = 4
+
+[tool.ruff.format]
+quote-style = 'single'
+indent-style = 'space'
+
+[tool.black]
+line-length = 100
+skip-string-normalization = true
+target-version = ['py312']

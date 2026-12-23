@@ -1,0 +1,63 @@
+-- Documentation-only migration: codify the dispensaries PII column allowlist
+-- convention introduced in 20260429100000_rls_dispensaries_lock_pii_columns.sql
+-- and surface it as a COMMENT ON TABLE so any future schema editor sees it
+-- when running `\dt+ dispensaries` in psql.
+--
+-- This migration is a NO-OP at the schema level: it does not change any
+-- grant, policy, or column. Its purpose is to make the access-control
+-- convention discoverable to the next person who adds a column to the
+-- dispensaries table.
+--
+-- ============================================================================
+-- DISPENSARIES PII ALLOWLIST CONVENTION
+-- ============================================================================
+--
+-- The `anon` and `authenticated` roles MUST be granted SELECT only on the
+-- explicit non-PII column allowlist defined in
+-- supabase/migrations/20260429100000_rls_dispensaries_lock_pii_columns.sql.
+--
+-- PII columns (email, payment_methods, and any future column carrying
+-- contact, financial, or operationally sensitive data) are NEVER in the
+-- allowlist. They remain readable by the table-owning postgres role only
+-- (which is how FastAPI reads them).
+--
+-- Adding a new column to public.dispensaries requires explicitly evaluating
+-- its PII status:
+--
+--   1. If the new column is safe for public exposure (e.g. a geo coordinate,
+--      a public license number, a categorical flag), write a follow-up
+--      migration that GRANTs SELECT on the new column to anon, authenticated.
+--
+--   2. If the new column is PII or operationally sensitive (e.g. an email,
+--      a phone tied to a specific person, a payment routing identifier),
+--      do NOT grant it. The default-deny posture means the column is
+--      automatically hidden from PostgREST anon/auth callers without any
+--      action required.
+--
+--   3. Either way, run the CI check (.github/workflows/check-dispensaries-pii.yml)
+--      which parses the latest GRANT SELECT block in this migration tree
+--      and asserts it matches the canonical allowlist in
+--      scripts/dispensaries-pii-allowlist.json. The check fails if the
+--      allowlist drifts from the migration without an intentional update
+--      to both files at once.
+--
+-- New columns are DEFAULT-DENY: they will NOT be readable by anon /
+-- authenticated until added to the allowlist and the JSON. This trades a
+-- small amount of friction (the safe-by-default posture catches an oversight)
+-- for the certainty that no PII column ever silently leaks through PostgREST.
+--
+-- The canonical allowlist as of this migration is:
+--   id, name, type, license_type, address, city, state, zip_code,
+--   country, latitude, longitude, phone, website, services, created_at,
+--   updated_at, search_tsv, owner_brand_id
+--
+-- The PII columns held back are at minimum: email, payment_methods.
+--
+-- ============================================================================
+
+comment on table public.dispensaries is
+  'Public dispensary directory. Anon and authenticated roles read only the explicit non-PII column allowlist; see supabase/migrations/20260429100000_rls_dispensaries_lock_pii_columns.sql and scripts/dispensaries-pii-allowlist.json. PII columns (email, payment_methods) are restricted to the table-owning postgres role. New columns are default-deny: they require an explicit follow-up GRANT SELECT migration plus an update to the allowlist JSON, or they will not be readable through PostgREST.';
+
+-- Marker no-op so the file has executable SQL and registers cleanly with
+-- supabase_migrations.schema_migrations.
+select 1;
